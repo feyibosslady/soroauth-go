@@ -298,6 +298,10 @@
         "bash"
       ],
       "steps": {
+        "test the action and enforce its policy coverage floor": {
+          "command": "make action-policy-test",
+          "why": "runs the action shell integration cases and checks the shared CLI/action fail-on policy against its measured per-package coverage floor"
+        },
         "a good entry passes": {
           "command": "make action-test",
           "why": "action-test builds the same CLI image and drives integrations/action/verify.sh with the same three cases (a good entry, an unsigned entry, a wrong expected arm) that the next four steps run through the composite action"

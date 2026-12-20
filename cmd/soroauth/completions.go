@@ -234,6 +234,8 @@ var commandSpecs = []commandSpec{
 			{Name: "network", Description: "testnet, futurenet, public, or a literal network passphrase", TakesValue: true, Values: namedNetworks},
 			{Name: "valid-until", Description: "assert the expiration the entry carries (optional)", TakesValue: true},
 			{Name: "allow-unsigned", Description: "accept unsigned nodes (a Void top-level node of a delegates entry is legitimate under CAP-71-01)", TakesValue: false},
+			{Name: "allow-cannot-check", Description: "accept nodes whose custom-account signature cannot be checked offline", TakesValue: false},
+			{Name: "fail-on", Description: "comma-separated verdicts that fail: any, invalid, unsigned, cannot-check, unknown, verified", TakesValue: true},
 			{Name: "json", Description: "output as JSON", TakesValue: false},
 		},
 	},
