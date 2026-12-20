@@ -36,6 +36,9 @@ type Manifest struct {
 type JobSpec struct {
 	// Skip, when set, is the reason the whole job is not run locally.
 	Skip string `json:"skip,omitempty"`
+	// skipSet distinguishes an absent skip field from a present-but-empty
+	// one. An empty skip is never accepted as a reason.
+	skipSet bool
 	// Requires lists executables the job's commands need. When one is not on
 	// PATH the job is reported as skipped, naming the missing tool.
 	Requires []string `json:"requires,omitempty"`
@@ -55,6 +58,9 @@ type StepSpec struct {
 	// Skip is the reason the step is not run locally. It is reported, and
 	// counted, as skipped.
 	Skip string `json:"skip,omitempty"`
+	// skipSet distinguishes an absent skip field from a present-but-empty
+	// one. An empty skip is never accepted as a reason.
+	skipSet bool
 	// Command runs in place of the step when the step is written against the
 	// Actions runtime (or is an action) but has a local equivalent.
 	Command string `json:"command,omitempty"`
@@ -68,6 +74,52 @@ type StepSpec struct {
 	// listed in the output but is not a skipped check, so -strict does not fail
 	// on it.
 	Bookkeeping string `json:"bookkeeping,omitempty"`
+}
+
+// UnmarshalJSON rejects unknown JobSpec fields while recording whether skip was present.
+func (s *JobSpec) UnmarshalJSON(data []byte) error {
+	type plain JobSpec
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return err
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return err
+	}
+	for field := range fields {
+		switch field {
+		case "skip", "requires", "os", "steps":
+		default:
+			return fmt.Errorf("unknown field %q", field)
+		}
+	}
+	*s = JobSpec(decoded)
+	_, s.skipSet = fields["skip"]
+	return nil
+}
+
+// UnmarshalJSON rejects unknown StepSpec fields while recording whether skip was present.
+func (s *StepSpec) UnmarshalJSON(data []byte) error {
+	type plain StepSpec
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return err
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return err
+	}
+	for field := range fields {
+		switch field {
+		case "skip", "command", "why", "covered", "bookkeeping":
+		default:
+			return fmt.Errorf("unknown field %q", field)
+		}
+	}
+	*s = StepSpec(decoded)
+	_, s.skipSet = fields["skip"]
+	return nil
 }
 
 // LoadManifest reads and decodes the manifest at path.
@@ -148,7 +200,10 @@ func checkJob(job Job, spec JobSpec, plumbing map[string]bool) []string {
 		problems = append(problems, fmt.Sprintf("job %s: ", job.Key())+fmt.Sprintf(format, args...))
 	}
 
-	if spec.Skip != "" {
+	if spec.skipSet || spec.Skip != "" {
+		if strings.TrimSpace(spec.Skip) == "" {
+			add("has a skip entry but no reason: set skip to a non-empty reason string")
+		}
 		if len(spec.Requires) > 0 || len(spec.Steps) > 0 {
 			add("is skipped as a whole, so it must not also list requires or steps")
 		}
@@ -186,6 +241,9 @@ func checkJob(job Job, spec JobSpec, plumbing map[string]bool) []string {
 		if _, ok := byName[name]; !ok {
 			add("classifies step %q, which does not exist", name)
 			continue
+		}
+		if ss.skipSet && strings.TrimSpace(ss.Skip) == "" {
+			add("step %q has a skip entry but no reason: set skip to a non-empty reason string", name)
 		}
 		set := 0
 		for _, v := range []string{ss.Skip, ss.Command, ss.Covered, ss.Bookkeeping} {

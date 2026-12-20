@@ -188,6 +188,50 @@ func TestCheckAcceptsAFullyClassifiedWorkflow(t *testing.T) {
 	}
 }
 
+func TestSkipEntriesRequireAReason(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "manifest.json")
+	if err := os.WriteFile(path, []byte(`{
+		"workflows":["sample.yml"],
+		"plumbing":["actions/checkout"],
+		"jobs":{
+			"sample.yml/build":{"skip":"   "},
+			"sample.yml/deploy":{"skip":"publishes"}
+		}
+	}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	m, err := LoadManifest(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wf := parse(t, "sample.yml", sampleWorkflow)
+	problems := Check([]Workflow{wf}, m)
+	if !problemsContain(problems, "has a skip entry but no reason") {
+		t.Fatalf("empty job skip accepted: %v", problems)
+	}
+
+	path = filepath.Join(dir, "step-manifest.json")
+	if err := os.WriteFile(path, []byte(`{
+		"workflows":["sample.yml"],
+		"plumbing":["actions/checkout"],
+		"jobs":{
+			"sample.yml/build":{"steps":{"gated":{"skip":""}}},
+			"sample.yml/deploy":{"skip":"publishes"}
+		}
+	}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	m, err = LoadManifest(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	problems = Check([]Workflow{wf}, m)
+	if !problemsContain(problems, `step "gated" has a skip entry but no reason`) {
+		t.Fatalf("empty step skip accepted: %v", problems)
+	}
+}
+
 func TestCheckFailsWhenCIGainsSomethingTheManifestLacks(t *testing.T) {
 	wf := parse(t, "sample.yml", sampleWorkflow)
 

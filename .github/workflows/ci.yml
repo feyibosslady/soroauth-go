@@ -37,6 +37,23 @@ jobs:
           PUSH_BEFORE: ${{ github.event.before }}
         run: bash .github/scripts/changed-paths.sh >> "$GITHUB_OUTPUT"
 
+  conformance-c:
+    name: c binding shared corpus conformance
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: build C ABI
+        run: bash bindings/c/build.sh bindings/c/dist
+      - name: shared corpus conformance
+        run: |
+          python3 bindings/c/conformance/run.py testdata/conformance/cases.json testdata/vectors bindings/c/dist/libsoroauth.so > /tmp/c-conformance.ndjson
+          go run ./conformance/cmd/conformance-diff -binding c /tmp/c-conformance.ndjson testdata/conformance/cases.json testdata/vectors
+
   build:
     name: vet and test
     runs-on: ubuntu-latest

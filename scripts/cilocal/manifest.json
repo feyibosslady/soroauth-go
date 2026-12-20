@@ -51,6 +51,13 @@
     "pypa/gh-action-pypi-publish"
   ],
   "jobs": {
+    "ci.yml/conformance-c": {
+      "requires": [
+        "go",
+        "python3",
+        "gcc"
+      ]
+    },
     "ci.yml/build": {
       "requires": [
         "go",

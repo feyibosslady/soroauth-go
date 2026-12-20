@@ -23,6 +23,7 @@
 name: ci / node
 
 on:
+  pull_request:
   # Advisory checks do not run on pull requests. Only the two jobs the branch
   # ruleset requires do, so a contributor sees two checks and not a wall of
   # them. These run when the change reaches main, and can be run by hand from
@@ -107,6 +108,11 @@ jobs:
       - name: replay every golden vector through the node api
         working-directory: bindings/node
         run: npm test
+      - name: shared corpus conformance
+        working-directory: bindings/node
+        run: |
+          node conformance/run.mjs ../../testdata/conformance/cases.json ../../testdata/vectors > /tmp/node-conformance.ndjson
+          go run ../../conformance/cmd/conformance-diff -binding node /tmp/node-conformance.ndjson ../../testdata/conformance/cases.json ../../testdata/vectors
       # One artifact per platform. The Node dimension produces the same pair
       # twice because N-API's ABI does not vary with the Node version. The
       # release workflow downloads these into the published tarball; nothing

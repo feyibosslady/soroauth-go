@@ -16,6 +16,10 @@ documentation = "https://github.com/soroauth/soroauth-go/tree/main/bindings/rust
 name = "soroauth"
 path = "src/lib.rs"
 
+[[bin]]
+name = "soroauth-conformance"
+path = "conformance/run.rs"
+
 [dependencies]
 # Pinned exactly. A byte-equality result is only evidence when it comes from
 # a named build; build.rs bakes the resolved version into the crate and
