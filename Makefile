@@ -154,6 +154,7 @@ help:
 	@echo "  make openapi-test  run the OpenAPI conformance check against the service"
 	@echo "  make openapi-check fail if the generated client drifted, then run the conformance check"
 	@echo "  make action-test   build the CLI image and test the composite action (needs docker and jq)"
+	@echo "  make action-policy-test  run action policy tests and enforce their coverage floor"
 	@echo "  make freighter-check  check the Freighter example's logic without a browser"
 	@echo "  make changelog-check  fail if a feat/fix commit has no matching Unreleased entry"
 	@echo "  make clean         remove $(BIN_DIR)/ and build output"
