@@ -33,6 +33,10 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, "e2e suite skipped every scenario")
 		code = 1
 	}
+	if rpcFixtureModeEnabled() {
+		fmt.Fprintln(os.Stderr, "RPC fixture mode does not write RESULTS.md; use a normal live run for current network evidence")
+		os.Exit(code)
+	}
 	writeResults()
 	writeParityReport()
 	os.Exit(code)
