@@ -8,6 +8,10 @@ this project adheres to
 
 ## [Unreleased]
 
+- Complete the browser passkey flow with credential-derived smart-account
+  addresses, and verify the resulting signed XDR entry using a pinned
+  Playwright virtual authenticator. (#829)
+
 - Generate the TypeScript raw WASM response interfaces from the JSON-tagged Go
   response structs, and run a generated-types drift check in wasm CI. (#828)
 
