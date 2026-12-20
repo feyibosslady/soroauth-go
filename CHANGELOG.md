@@ -8,6 +8,9 @@ this project adheres to
 
 ## [Unreleased]
 
+- Generate the TypeScript raw WASM response interfaces from the JSON-tagged Go
+  response structs, and run a generated-types drift check in wasm CI. (#828)
+
 - Fix #807 and #810: clear Node and Rust gating advisories in the dependency
   and supply-chain dependency gates. (#807, #810)
 

@@ -13,6 +13,7 @@ on:
     paths:
       - 'wasm/**'
       - '*.go'
+      - 'cmd/**'
       - 'go.mod'
       - 'go.sum'
       - 'internal/**'
@@ -78,6 +79,7 @@ jobs:
         working-directory: wasm/ts
         run: |
           npm ci
+          npm run check:types
           npm run typecheck
           npm test
       - name: e2e wasm integration exercise
